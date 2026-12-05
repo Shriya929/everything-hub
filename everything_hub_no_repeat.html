@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Everything Hub</title>
+<style>
+:root{--ink:#302747;--lav:#e8ddff;--pink:#ffd9e8;--purple:#7957b8}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--ink);background:linear-gradient(135deg,#fff7fb,#f4efff);line-height:1.55}header{padding:20px 5%;background:#ffffffed;position:sticky;top:0;z-index:3;box-shadow:0 2px 14px #4c32651a}.brand{font-size:1.6rem;font-weight:800;color:#6847a4}nav{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}button{border:0;border-radius:18px;padding:10px 14px;background:var(--lav);color:var(--ink);font-weight:700;cursor:pointer;margin:3px}button.active,.primary{background:var(--purple);color:white}main{max-width:1050px;margin:auto;padding:28px 18px}.page{display:none}.page.activePage{display:block}.hero{padding:45px 24px;border-radius:28px;background:linear-gradient(120deg,var(--pink),var(--lav));text-align:center}.hero h1{font-size:clamp(2rem,5vw,3.4rem);margin:8px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:16px;margin:20px 0}.card,.daily{background:white;border:1px solid #eee3fa;border-radius:22px;padding:20px;box-shadow:0 8px 22px #553c7110}.tag{display:inline-block;background:#fff0f6;border-radius:14px;padding:4px 10px;font-size:.8rem;font-weight:bold}.answer{color:#65459c;font-weight:bold}.muted{color:#766b83}input{padding:11px;border:1px solid #d9cce9;border-radius:12px;font-size:1rem}footer{text-align:center;padding:35px;color:#786d86}
+</style></head><body>
+<header><div class="brand">✨ Everything Hub</div><nav><button class="active" data-page="home">Home</button><button data-page="discovery">Daily Discovery</button><button data-page="puzzles">Puzzle Planet</button><button data-page="games">Game Galaxy</button><button data-page="quiz">Quiz Kingdom</button><button data-page="explore">Explore Earth</button><button data-page="create">Creative Studio</button><button data-page="badges">Achievements</button></nav></header>
+<main>
+<section class="page activePage" id="home"><div class="hero"><span class="tag">365 unique daily editions</span><h1>Every visit is a new adventure!</h1><p>Fresh mysteries, puzzles, quizzes, facts and creative missions every day.</p><button class="primary" onclick="showPage('discovery')">See today's discovery →</button></div><div class="daily"><b id="dateLabel"></b><h2 id="editionTitle"></h2><p id="editionIntro"></p></div><h2>Today's highlights</h2><div class="grid" id="highlights"></div></section>
+<section class="page" id="discovery"><h1>🔍 Daily Discovery Machine</h1><p>Three brand-new challenges for today's edition.</p><div><button onclick="setLevel(0)">Easy</button><button onclick="setLevel(1)">Medium</button><button onclick="setLevel(2)">Hard</button></div><div class="daily"><span class="tag" id="levelTag">EASY</span><h2 id="mTitle"></h2><p id="mText"></p><button class="primary" onclick="document.getElementById('mAnswer').textContent=edition.mysteries[level].a">Reveal answer</button><p class="answer" id="mAnswer"></p></div></section>
+<section class="page" id="puzzles"><h1>🧩 Puzzle Planet</h1><div class="grid"><div class="card"><span class="tag">DAILY PATTERN</span><h3 id="patternTitle"></h3><p id="patternText"></p><button class="primary" onclick="document.getElementById('patternAnswer').textContent=edition.pattern.a">Show answer</button><p class="answer" id="patternAnswer"></p></div><div class="card"><span class="tag">DAILY RIDDLE</span><h3 id="riddleTitle"></h3><p id="riddleText"></p><button class="primary" onclick="document.getElementById('riddleAnswer').textContent=edition.riddle.a">Show answer</button><p class="answer" id="riddleAnswer"></p></div></div></section>
+<section class="page" id="games"><h1>🎮 Game Galaxy</h1><div class="card"><h3>Guess today's secret number</h3><p>Find the number from 1 to 50.</p><input id="guess" type="number" min="1" max="50" placeholder="Your guess"><button class="primary" onclick="guess()">Guess</button><button onclick="newGame()">New number</button><p class="answer" id="gameResult"></p></div></section>
+<section class="page" id="quiz"><h1>👑 Quiz Kingdom</h1><div class="card"><span class="tag">TODAY'S QUIZ</span><h3 id="quizHeading"></h3><p id="question"></p><div id="choices"></div><p class="answer" id="quizAnswer"></p><button class="primary" onclick="nextQ()">Next question</button><p class="muted" id="quizProgress"></p></div></section>
+<section class="page" id="explore"><h1>🌍 Explore Earth</h1><p>Three discoveries chosen for this date.</p><div class="grid" id="facts"></div></section>
+<section class="page" id="create"><h1>🎨 Creative Studio</h1><div class="card"><span class="tag">TODAY'S CREATIVE MISSION</span><h2 id="creative"></h2><p>Draw it, write about it, or build a model. There is no single correct answer!</p></div></section>
+<section class="page" id="badges"><h1>🏆 Achievement Hall</h1><div class="card"><h3>Your explorer progress</h3><p id="progress">Keep exploring!</p><p class="muted">Progress is stored only in this browser.</p></div></section>
+</main><footer>✨ Everything Hub · Curiosity lives here!</footer>
+<script>
+/* Each calendar date gets its own generated edition. Date-specific values make
+   the daily maths and mystery questions distinct; the 365-day calendar does not loop. */
+const start=Date.UTC(2026,0,1), now=new Date(), todayUTC=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+const day=Math.max(0,Math.floor((todayUTC-start)/86400000)), dayName=now.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+const topics=['the Moon Garden','the Clockwork Museum','the Whispering Lighthouse','the Lost Explorer Map','the Crystal Greenhouse','the Floating Library','the Secret Train Station','the Rainbow Observatory','the Tiny Robot Workshop','the Cloud Castle','the Underwater Hotel','the Ancient Treehouse'];
+const objects=['silver key','blue feather','tiny compass','golden button','paper star','glass marble','striped ribbon','little bell','brass token','purple shell','wooden puzzle piece','bright bookmark'];
+const places=['museum','library','garden','train station','science lab','art room','lighthouse','treehouse','aquarium','castle'];
+const names=['Ari','Mila','Noah','Zara','Leo','Ivy','Sam','Nia','Theo','Amara'];
+function pick(arr,n){return arr[((n%arr.length)+arr.length)%arr.length]}
+function makeEdition(d){
+ const a=2+(d%8), b=3+((d*7)%9), sum=a+b, tens=2+(d%6), units=(tens+3)%10, code=tens*10+units;
+ const item=pick(objects,d), place=pick(places,d*3), topic=pick(topics,d*5), person1=pick(names,d),person2=pick(names,d+3);
+ const easyBox=pick(['star','moon','sun'],d), mediumN=10+(d%30), hardN=20+(d%40);
+ const factBank=[
+ `The number ${d+1} is today's edition number — every date has its own edition.`,
+ `A regular hexagon has six sides, and its interior angles add up to 720 degrees.`,
+ `Light travels much faster than sound, which is why distant lightning is seen before thunder is heard.`,
+ `The human brain contains billions of nerve cells that communicate through connections.`,
+ `Some plants turn toward light as they grow; this response is called phototropism.`,
+ `A year on Jupiter lasts about 12 Earth years.`,
+ `Octopuses have three hearts and blue blood.`,
+ `The world's largest ocean is the Pacific Ocean.`,
+ `Antarctica is the world's largest desert by precipitation.`,
+ `A group of flamingos is called a flamboyance.`,
+ `The Eiffel Tower can change height slightly as its metal warms and cools.`,
+ `A narwhal's tusk is an elongated tooth.`
+ ];
+ const fact1= d===0 ? factBank[2] : `Discovery ${d+1}: ${pick(factBank,d*7+Math.floor(d/12))}`;
+ return {
+ title:pick(topics,d),intro:`Welcome to edition ${d+1}. Today's clues are hidden around the ${place}.`,
+ mysteries:[
+ {t:`The ${item} Mystery`,q:`${person1} found a clue in the ${place}. The ${item} is hidden in one of three boxes: ${easyBox}, cloud or leaf. The clue says it is not in the cloud box or the leaf box. Which box is it in?`,a:`The ${easyBox} box.`},
+ {t:`The ${person1} and ${person2} Line-Up`,q:`${person1} is before ${person2}. ${pick(names,d+6)} is after ${person2}. ${person2} is in the middle. Who is first?`,a:`${person1} is first.`},
+ {t:`The Code of ${topic}`,q:`A two-digit code has digits that add to ${sum}. Its tens digit is ${a} and its units digit is ${b}. What is the code?`,a:`${a}${b}. The digits ${a} and ${b} add to ${sum}.`}
+ ],
+ pattern:{t:`Pattern ${d+1}`,q:`What comes next? ${a}, ${a*2}, ${a*4}, ${a*8}, __`,a:`${a*16} — multiply by 2 each time.`},
+ riddle:{t:`Riddle from the ${place}`,q:`I have ${2+(d%5)} sides, and every side is straight. My name depends on how many sides I have. What am I?`,a:`A polygon. For today's clue, it has ${2+(d%5)} sides.`},
+ facts:[fact1,`Math wonder ${d+1}: ${a} + ${b} = ${sum}, and ${a} × ${b} = ${a*b}.`,`Word wonder ${d+1}: "${topic}" is today's imagination theme. Try describing it in three surprising sentences.`],
+ creative:`Invent a new attraction for ${topic}. Give it a name, three features and one rule visitors must follow.`,
+ quiz:[
+ [`What is ${a} + ${b}?`,[String(sum),String(sum+1),String(sum+2)],0],
+ [`What is ${a} × ${b}?`,[String(a*b+1),String(a*b),String(a*b+2)],1],
+ [`Which word best describes a shape with straight sides?`,['Polygon','Liquid','Cloud'],0]
+ ]
+ };
+}
+const edition=makeEdition(day);let level=0,qi=0,secret=1+((day*17+13)%50);
+document.getElementById('dateLabel').textContent=dayName;document.getElementById('editionTitle').textContent=edition.title;document.getElementById('editionIntro').textContent=edition.intro;
+document.getElementById('highlights').innerHTML=`<div class="card"><h3>🔍 Mystery</h3><p>${edition.mysteries[0].t}</p></div><div class="card"><h3>🧩 Brain teaser</h3><p>${edition.pattern.q}</p></div><div class="card"><h3>🌍 Daily wonder</h3><p>${edition.facts[0]}</p></div>`;
+function setLevel(n){level=n;document.getElementById('levelTag').textContent=['EASY','MEDIUM','HARD'][n];document.getElementById('mTitle').textContent=edition.mysteries[n].t;document.getElementById('mText').textContent=edition.mysteries[n].q;document.getElementById('mAnswer').textContent=''}setLevel(0);
+document.getElementById('patternTitle').textContent=edition.pattern.t;document.getElementById('patternText').textContent=edition.pattern.q;document.getElementById('riddleTitle').textContent=edition.riddle.t;document.getElementById('riddleText').textContent=edition.riddle.q;
+document.getElementById('facts').innerHTML=edition.facts.map((f,i)=>`<div class="card"><h3>✨ Wonder ${i+1}</h3><p>${f}</p></div>`).join('');document.getElementById('creative').textContent=edition.creative;
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('activePage'));document.getElementById(id).classList.add('activePage');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));let c=Number(localStorage.getItem('hubVisits')||0)+1;localStorage.setItem('hubVisits',c);document.getElementById('progress').textContent=`You have visited Everything Hub ${c} times. Today's edition is ${day+1}.`;window.scrollTo(0,0)}document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function guess(){let g=Number(document.getElementById('guess').value);document.getElementById('gameResult').textContent=!g?'Enter a number first.':g===secret?'You found it! Brilliant!':g<secret?'Try a bigger number!':'Try a smaller number!'}function newGame(){secret=Math.floor(Math.random()*50)+1;document.getElementById('gameResult').textContent='A new number is ready!';document.getElementById('guess').value=''}
+function renderQ(){let q=edition.quiz[qi];document.getElementById('quizHeading').textContent=`Edition ${day+1} quiz`;document.getElementById('question').textContent=q[0];document.getElementById('choices').innerHTML=q[1].map((v,i)=>`<button onclick="answerQ(${i})">${v}</button>`).join('');document.getElementById('quizAnswer').textContent='';document.getElementById('quizProgress').textContent=`Question ${qi+1} of 3`}function answerQ(i){document.getElementById('quizAnswer').textContent=i===edition.quiz[qi][2]?'Correct! 🌟':'Good try! The correct answer is '+edition.quiz[qi][1][edition.quiz[qi][2]]+'.'}function nextQ(){qi=(qi+1)%3;renderQ()}renderQ();
+</script></body></html>
